@@ -1,0 +1,36 @@
+import { passwordHelpers } from "../../utils/passwordHelpers.js";
+import pool from "../../config/db.js";
+import type { IUser } from "./auth.interface.js";
+import { jwtHelper } from "../../utils/jwtHelper.js";
+
+const register = async (payLoad : IUser) => {
+    try{
+        const {name, email, password, role} = payLoad;
+        const hashedPassword = await passwordHelpers.hashPassword(password);
+        const result = await pool.query('INSERT INTO new_users1 (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role, created_at, updated_at', [name, email, hashedPassword, role]);
+        return result.rows[0];
+    }
+    catch(error : unknown){
+        throw new Error("Error registering user");
+    }
+}
+
+const login = async (email : string, password : string) => {
+    const result = await pool.query('SELECT id, name, email, password, role, created_at FROM new_users1 WHERE email = $1', [email]);
+    if(result.rows.length === 0){
+        return null;
+    }
+
+    const user = result.rows[0];
+    const isPasswordValid = await passwordHelpers.compareHash(password, user.password);
+    if( !user || !isPasswordValid){
+        const error = new Error("Invalid email or password");
+        throw error;
+    }
+
+    const token = jwtHelper.generateToken({id : user.id, email : user.email, role : user.role});
+
+    return {user, token};
+}
+
+export const authService = { register, login }
