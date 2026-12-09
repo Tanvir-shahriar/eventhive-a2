@@ -15,8 +15,8 @@ const register = async (payLoad : IUser) => {
     }
 }
 
-const login = async (email : string, password : string) => {
-    const result = await pool.query('SELECT id, name, email, password, role, created_at FROM new_users1 WHERE email = $1', [email]);
+const login = async (loginEmail : string, password : string) => {
+    const result = await pool.query('SELECT id, name, email, password, role, created_at FROM new_users1 WHERE email = $1', [loginEmail]);
     if(result.rows.length === 0){
         return null;
     }
@@ -27,10 +27,10 @@ const login = async (email : string, password : string) => {
         const error = new Error("Invalid email or password");
         throw error;
     }
-
+    const { id, name, email, role } = user;
     const token = jwtHelper.generateToken({id : user.id, email : user.email, role : user.role});
 
-    return {user, token};
+    return {token, user : { id, name, email, role }};
 }
 
 export const authService = { register, login }

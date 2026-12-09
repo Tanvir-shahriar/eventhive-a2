@@ -50,7 +50,7 @@ const login: RequestHandler = async (req: Request, res: Response, next: NextFunc
         res.send({
             success: true,
             message: "User logged in successfully",
-            data: { user, token }
+            data: { token, user }
         });
     }
     catch (error: unknown) {
