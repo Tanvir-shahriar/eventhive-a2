@@ -1,7 +1,10 @@
 import { passwordHelpers } from "../../utils/passwordHelpers.js";
 import pool from "../../config/db.js";
 import type { IUser } from "./auth.interface.js";
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import { jwtHelper } from "../../utils/jwtHelper.js";
+import AppError from "../../utils/appError.js";
+import config from "../../config/index.js";
 
 const register = async (payLoad : IUser) => {
     try{
@@ -23,11 +26,15 @@ const login = async (loginEmail : string, password : string) => {
 
     const user = result.rows[0];
     const isPasswordValid = await passwordHelpers.compareHash(password, user.password);
-    if( !user || !isPasswordValid){
-        const error = new Error("Invalid email or password");
-        throw error;
+    if (!user || !isPasswordValid) {
+        throw new AppError(401, 'Invalid email or password');
     }
     const { id, name, email, role } = user;
+    const jwtSecret = config.jwtSecret;
+    if (!jwtSecret) {
+        throw new AppError(500, 'JWT secret is not configured');
+    }
+    
     const token = jwtHelper.generateToken({id : user.id, email : user.email, role : user.role});
 
     return {token, user : { id, name, email, role }};

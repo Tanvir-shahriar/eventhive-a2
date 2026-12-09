@@ -1,7 +1,7 @@
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import config from '../config/index.js';
 
-const jwtSecret = config.jwt_secret;
+const jwtSecret = config.jwtSecret;
 
 if (!jwtSecret) {
     throw new Error('JWT secret is not configured');
